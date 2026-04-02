@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./_components/Navbar/Navbar";
 import Footer from "./_components/Footer/Footer";
+import Providers from './providers';
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,12 +28,27 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      >
-        <Navbar />
-        {children}
-        <Footer />
+      <body className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+        <div className="flex justify-between px-10 py-2">
+          <div className="flex gap-1">
+            <h6>Free Shipping on Orders Over 500 EGP</h6>
+            <br />
+            <h6>New Arrivals Daily</h6>
+          </div>
+          <div className="flex items-center gap-2">
+            <a className="flex items-center gap-1" href="#">+1 (800) 123-4567</a>
+            <a className="flex items-center gap-1" href="#">support@freshcart.com</a>
+          </div>
+          <div className="flex items-center gap-2">
+            <a className="flex items-center gap-1" href="/login">Sign in</a>
+            <a className="flex items-center gap-1" href="/register">Sign up</a>
+          </div>
+        </div>
+        <Providers>
+          <Navbar />
+          {children}
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "_/*": ["./src/*"]
+      "_/*": ["./src/*"],
+      "@images/*": ["./src/assets/images/*", "./public/images/*"],
     }
   },
   "include": [
