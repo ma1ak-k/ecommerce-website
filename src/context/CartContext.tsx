@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { ProductType } from '_/api/types';
 
 type CartItem = ProductType & { quantity: number };
@@ -21,6 +22,7 @@ type CartContextType = {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+    const { status } = useSession();
     const [items, setItems] = useState<CartItem[]>(() => {
         if (typeof window === 'undefined') return [];
         try {
@@ -41,6 +43,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
     });
 
+    const [hasSyncedWithServer, setHasSyncedWithServer] = useState(false);
+
     useEffect(() => {
         window.localStorage.setItem('freshcart_cart', JSON.stringify(items));
     }, [items]);
@@ -48,6 +52,53 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         window.localStorage.setItem('freshcart_wishlist', JSON.stringify(wishlist));
     }, [wishlist]);
+
+    useEffect(() => {
+        async function mergeWithServer() {
+            try {
+                const response = await fetch('/api/auth/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cart: items, wishlist }),
+                });
+
+                if (!response.ok) {
+                    setHasSyncedWithServer(true);
+                    return;
+                }
+
+                const result = await response.json();
+                setItems(result.cart ?? items);
+                setWishlist(result.wishlist ?? wishlist);
+            } catch (error) {
+                console.error('Failed to sync cart with server', error);
+            } finally {
+                setHasSyncedWithServer(true);
+            }
+        }
+
+        if (status === 'authenticated' && !hasSyncedWithServer) {
+            mergeWithServer();
+        }
+    }, [status, hasSyncedWithServer]);
+
+    useEffect(() => {
+        if (status !== 'authenticated' || !hasSyncedWithServer) return;
+
+        async function persistToServer() {
+            try {
+                await fetch('/api/auth/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cart: items, wishlist, flush: true }),
+                });
+            } catch (error) {
+                console.error('Failed to persist cart to server', error);
+            }
+        }
+
+        persistToServer();
+    }, [items, wishlist, status, hasSyncedWithServer]);
 
     const addToCart = (product: ProductType) => {
         setItems((prev) => {

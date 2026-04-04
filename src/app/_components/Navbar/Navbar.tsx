@@ -153,9 +153,16 @@ export default function NavigationMenuDemo() {
           </NavigationMenuItem>
 
           {status === 'authenticated' ? (
-            <NavigationMenuItem>
-              <button onClick={() => signOut()} className="rounded-lg px-3 py-1 border border-green-500 text-green-600 hover:bg-green-50">Sign out</button>
-            </NavigationMenuItem>
+            <>
+              <NavigationMenuItem>
+                <NavigationMenuLink asChild className="hover:bg-transparent">
+                  <Link href="/account">My Account</Link>
+                </NavigationMenuLink>
+              </NavigationMenuItem>
+              <NavigationMenuItem>
+                <button onClick={() => signOut({ callbackUrl: '/' })} className="rounded-lg px-3 py-1 border border-green-500 text-green-600 hover:bg-green-50">Sign out</button>
+              </NavigationMenuItem>
+            </>
           ) : (
             <NavigationMenuItem>
               <NavigationMenuLink asChild className="hover:bg-transparent">

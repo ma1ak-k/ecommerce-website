@@ -2,46 +2,49 @@
 
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const registerSchema = z.object({
-    name: z.string().min(3, 'Name must be at least 3 characters'),
-    email: z.string().email('Invalid email address'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
+  name: z.string().min(3, 'Name must be at least 3 characters'),
+  email: z.string().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterForm() {
-    const {
-        register,
-        handleSubmit,
-        formState: { errors, isSubmitting },
-    } = useForm<RegisterFormValues>({
-        resolver: zodResolver(registerSchema),
-    });
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterFormValues>({
+    resolver: zodResolver(registerSchema),
+  });
+  const router = useRouter();
 
-    async function onSubmit(data: RegisterFormValues) {
-        try {
-            const res = await fetch('/api/auth/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data),
-            });
+  async function onSubmit(data: RegisterFormValues) {
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
 
-            const response = await res.json();
-            if (!res.ok) {
-                toast.error(response.error || 'Registration failed');
-                return;
-            }
+      const response = await res.json();
+      if (!res.ok) {
+        toast.error(response.error || 'Registration failed');
+        return;
+      }
 
-            toast.success('Registration successful! Please sign in.');
-        } catch (error) {
-            toast.error('Failed to register.');
-            console.error(error);
-        }
+      toast.success('Registration successful! Redirecting to login...');
+      router.push('/login');
+    } catch (error) {
+      toast.error('Failed to register.');
+      console.error(error);
     }
+  }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

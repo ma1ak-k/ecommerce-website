@@ -22,6 +22,8 @@ export async function POST(req: Request) {
             email: data.email,
             name: data.name,
             password: data.password,
+            cart: [],
+            wishlist: [],
         });
 
         return NextResponse.json({ message: 'Registered successfully', user: { id: newUser.id, email: newUser.email, name: newUser.name } }, { status: 201 });

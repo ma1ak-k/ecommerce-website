@@ -5,12 +5,15 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import loginCart from '@images/login_cart.png';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,6 +23,8 @@ export default function LoginPage() {
       redirect: false,
       email,
       password,
+      remember: remember ? 'true' : 'false',
+      callbackUrl: '/account',
     });
 
     setLoading(false);
@@ -30,19 +35,19 @@ export default function LoginPage() {
     }
 
     toast.success('Logged in successfully');
-    window.location.href = '/';
+    router.push('/account');
   }
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-5xl w-full overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-        <div className="hidden lg:flex items-center justify-center bg-gradient-to-br from-green-400 to-teal-500 p-10">
-          <div className="relative w-full h-full">
+        <div className="hidden lg:flex items-center justify-center p-0">
+          <div className="relative w-full h-full min-h-[600px]">
             <Image
-              src="/auth-side-image.png"
-              alt="Shopping cart"
+              src={loginCart}
+              alt="Shopping illustration"
               fill
-              className="object-contain"
+              className="object-cover"
             />
           </div>
         </div>
