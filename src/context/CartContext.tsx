@@ -6,9 +6,38 @@ import { ProductType } from '_/api/types';
 
 type CartItem = ProductType & { quantity: number };
 
+type Address = {
+    id: string;
+    city: string;
+    street: string;
+    phone: string;
+};
+
+type AddressInput = Omit<Address, 'id'>;
+
+type PaymentMethod = 'cod' | 'online';
+
+type OrderDraft = {
+    items: CartItem[];
+    address: AddressInput;
+    paymentMethod: PaymentMethod;
+    shipping: number;
+    subtotal: number;
+    total: number;
+};
+
+type Order = OrderDraft & {
+    id: string;
+    status: 'Processing' | 'Paid';
+    createdAt: string;
+};
+
 type CartContextType = {
     items: CartItem[];
     wishlist: ProductType[];
+    orders: Order[];
+    pendingOrder: OrderDraft | null;
+    savedAddresses: Address[];
     addToCart: (product: ProductType) => void;
     removeFromCart: (id: string) => void;
     updateQuantity: (id: string, quantity: number) => void;
@@ -17,9 +46,23 @@ type CartContextType = {
     addToWishlist: (product: ProductType) => void;
     removeFromWishlist: (id: string) => void;
     isInWishlist: (id: string) => boolean;
+    setPendingOrder: (order: OrderDraft | null) => void;
+    createOrder: (order: OrderDraft) => Order;
+    addAddress: (address: AddressInput) => void;
+    removeAddress: (id: string) => void;
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
+
+function getSavedAddresses() {
+    if (typeof window === 'undefined') return [];
+    try {
+        const saved = window.localStorage.getItem('freshcart_addresses');
+        return saved ? JSON.parse(saved) : [];
+    } catch {
+        return [];
+    }
+}
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
     const { status } = useSession();
@@ -43,6 +86,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
     });
 
+    const [orders, setOrders] = useState<Order[]>(() => {
+        if (typeof window === 'undefined') return [];
+        try {
+            const saved = window.localStorage.getItem('freshcart_orders');
+            return saved ? JSON.parse(saved) : [];
+        } catch {
+            return [];
+        }
+    });
+
+    const [pendingOrder, setPendingOrder] = useState<OrderDraft | null>(() => {
+        if (typeof window === 'undefined') return null;
+        try {
+            const saved = window.localStorage.getItem('freshcart_pending_order');
+            return saved ? JSON.parse(saved) : null;
+        } catch {
+            return null;
+        }
+    });
+
+    const [savedAddresses, setSavedAddresses] = useState<Address[]>(() => getSavedAddresses());
     const [hasSyncedWithServer, setHasSyncedWithServer] = useState(false);
 
     useEffect(() => {
@@ -52,6 +116,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     useEffect(() => {
         window.localStorage.setItem('freshcart_wishlist', JSON.stringify(wishlist));
     }, [wishlist]);
+
+    useEffect(() => {
+        window.localStorage.setItem('freshcart_orders', JSON.stringify(orders));
+    }, [orders]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (pendingOrder === null) {
+            window.localStorage.removeItem('freshcart_pending_order');
+            return;
+        }
+        window.localStorage.setItem('freshcart_pending_order', JSON.stringify(pendingOrder));
+    }, [pendingOrder]);
+
+    useEffect(() => {
+        window.localStorage.setItem('freshcart_addresses', JSON.stringify(savedAddresses));
+    }, [savedAddresses]);
 
     useEffect(() => {
         async function mergeWithServer() {
@@ -136,11 +217,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
     const totalCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
+    const createOrder = (orderDraft: OrderDraft) => {
+        const order: Order = {
+            ...orderDraft,
+            id: `order_${Date.now()}`,
+            status: 'Processing',
+            createdAt: new Date().toISOString(),
+        };
+        setOrders((prev) => [order, ...prev]);
+        return order;
+    };
+
+    const addAddress = (address: AddressInput) => {
+        setSavedAddresses((prev) => [
+            ...prev,
+            { ...address, id: `addr_${Date.now()}` },
+        ]);
+    };
+
+    const removeAddress = (id: string) => {
+        setSavedAddresses((prev) => prev.filter((address) => address.id !== id));
+    };
+
     return (
         <CartContext.Provider
             value={{
                 items,
                 wishlist,
+                orders,
+                pendingOrder,
+                savedAddresses,
                 addToCart,
                 removeFromCart,
                 updateQuantity,
@@ -149,6 +255,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
                 addToWishlist,
                 removeFromWishlist,
                 isInWishlist,
+                setPendingOrder,
+                createOrder,
+                addAddress,
+                removeAddress,
             }}
         >
             {children}

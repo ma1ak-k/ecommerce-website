@@ -1,4 +1,4 @@
-import NextAuth from 'next-auth/next';
+import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { verifyUser } from './db';
 
@@ -53,5 +53,3 @@ export const authOptions = {
     },
   },
 };
-
-export default NextAuth(authOptions);

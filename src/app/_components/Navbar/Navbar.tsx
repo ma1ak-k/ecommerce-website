@@ -1,7 +1,7 @@
 "use client"
 
 import { FaShoppingCart } from "react-icons/fa"
-import { CiHeart } from "react-icons/ci"
+import { CiHeart, CiUser } from "react-icons/ci"
 import * as React from "react"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -155,8 +155,10 @@ export default function NavigationMenuDemo() {
           {status === 'authenticated' ? (
             <>
               <NavigationMenuItem>
-                <NavigationMenuLink asChild className="hover:bg-transparent">
-                  <Link href="/account">My Account</Link>
+                <NavigationMenuLink asChild>
+                  <Link href="/account" className="rounded-full border border-slate-200 p-3 text-emerald-600 hover:bg-emerald-50">
+                    <CiUser size={20} />
+                  </Link>
                 </NavigationMenuLink>
               </NavigationMenuItem>
               <NavigationMenuItem>

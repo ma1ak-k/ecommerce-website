@@ -44,10 +44,14 @@ export default async function AccountPage() {
 
       <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
         <h3 className="text-xl font-semibold mb-4">Quick access</h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <Link href="/account/addresses" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 hover:border-emerald-400">
             <h4 className="text-lg font-semibold">My Addresses</h4>
             <p className="text-sm text-slate-500 mt-2">View and manage your saved delivery addresses.</p>
+          </Link>
+          <Link href="/orders" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 hover:border-emerald-400">
+            <h4 className="text-lg font-semibold">My Orders</h4>
+            <p className="text-sm text-slate-500 mt-2">Review your order history and track current orders.</p>
           </Link>
           <Link href="/account/settings" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 hover:border-emerald-400">
             <h4 className="text-lg font-semibold">Settings</h4>
